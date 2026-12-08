@@ -58,7 +58,7 @@ def main():
                       autoescape=select_autoescape(["html", "xml"]))
     env.filters.update(won=an.won, pct=an.pct, times=an.times,
                        comma=lambda v: "-" if v is None else f"{v:,.0f}")
-    env.globals.update(cfg=config, today=today, year=dt.date.today().year)
+    env.globals.update(cfg=config, today=today, year=dt.date.today().year, root=config.ROOT_PATH)
 
     dist = config.DIST_DIR
     shutil.rmtree(dist, ignore_errors=True)

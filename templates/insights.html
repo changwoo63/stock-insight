@@ -48,6 +48,6 @@
 {% endblock %}
 {% block scripts %}
 <script id="chart-data" type="application/json">{{ {'c-now': study.now_by_growth, 'c-lead-g': study.lead_by_growth, 'c-lead-per': study.lead_by_per, 'c-lead-roe': study.lead_by_roe}|tojson }}</script>
-<script src="/static/charts.js" defer></script>
-<script src="/static/insights.js" defer></script>
+<script src="{{ root }}/static/charts.js" defer></script>
+<script src="{{ root }}/static/insights.js" defer></script>
 {% endblock %}

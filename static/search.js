@@ -1,6 +1,6 @@
 (function () {
   let index = null;
-  const load = () => index || (index = fetch("/static/search-index.json").then((r) => r.json()));
+  const load = () => index || (index = fetch((window.SITE_ROOT || "") + "/static/search-index.json").then((r) => r.json()));
   const norm = (s) => s.toLowerCase().replace(/\s/g, "");
   function bind(inputId, listId) {
     const input = document.getElementById(inputId), list = document.getElementById(listId);
@@ -10,7 +10,7 @@
       list.replaceChildren();
       items.forEach(([code, name, mkt], i) => {
         const li = document.createElement("li"), a = document.createElement("a");
-        a.href = `/stock/${code}/`; if (i === sel) a.className = "on";
+        a.href = `${window.SITE_ROOT || ""}/stock/${code}/`; if (i === sel) a.className = "on";
         const s = document.createElement("span"); s.textContent = `${code} · ${mkt}`;
         a.append(document.createTextNode(name), s); li.appendChild(a); list.appendChild(li);
       });
@@ -27,7 +27,7 @@
     input.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") { sel = Math.min(sel + 1, items.length - 1); render(); e.preventDefault(); }
       else if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); render(); e.preventDefault(); }
-      else if (e.key === "Enter" && items[sel]) location.href = `/stock/${items[sel][0]}/`;
+      else if (e.key === "Enter" && items[sel]) location.href = `${window.SITE_ROOT || ""}/stock/${items[sel][0]}/`;
       else if (e.key === "Escape") { items = []; render(); }
     });
     document.addEventListener("click", (e) => { if (!list.contains(e.target) && e.target !== input) { items = []; render(); } });

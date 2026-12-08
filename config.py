@@ -5,7 +5,10 @@ import os
 SITE_NAME = "바이더딥 주식 인사이트"
 SITE_TAGLINE = "초보 투자자를 위한 기업 펀더멘탈 · 주가 분석"
 # 실제 도메인으로 바꾸세요 (sitemap, canonical, 공유 미리보기에 쓰입니다)
-BASE_URL = os.environ.get("SITE_BASE_URL", "https://example.com").rstrip("/")
+BASE_URL = (os.environ.get("SITE_BASE_URL") or "https://example.com").rstrip("/")
+# 사이트가 하위 경로에 있을 때(예: https://아이디.github.io/stock-insight) 링크 앞에 붙는 경로
+ROOT_PATH = "/" + BASE_URL.split("://", 1)[-1].partition("/")[2] if "/" in BASE_URL.split("://", 1)[-1] else ""
+ROOT_PATH = ROOT_PATH.rstrip("/")
 
 # 네이버 블로그 주소 (사이트 곳곳에 블로그 링크가 들어갑니다)
 BLOG_NAME = "계획있는 바이더딥"

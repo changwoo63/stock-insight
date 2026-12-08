@@ -22,9 +22,9 @@ jobs:
     timeout-minutes: 180
     env:
       DART_API_KEY: ${{ secrets.DART_API_KEY }}
-      SITE_BASE_URL: ${{ vars.SITE_BASE_URL }}
+      SITE_BASE_URL: ${{ vars.SITE_BASE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
       CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
-      BLOG_URL: ${{ vars.BLOG_URL }}
+      BLOG_URL: ${{ vars.BLOG_URL || 'https://blog.naver.com/' }}
       ADSENSE_CLIENT: ${{ vars.ADSENSE_CLIENT }}
       ADSENSE_SLOT_TOP: ${{ vars.ADSENSE_SLOT_TOP }}
       ADSENSE_SLOT_MID: ${{ vars.ADSENSE_SLOT_MID }}

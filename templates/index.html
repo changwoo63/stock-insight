@@ -13,7 +13,7 @@
   <h2>💡 이번 주 데이터 인사이트</h2>
   <p>1년 전 공시 기준으로 <strong>영업이익이 가장 많이 늘었던 20%</strong> 기업의 이후 1년 주가 중앙값은 <strong>{{ g[4].median_ret|pct(1, True) }}</strong>,
      <strong>가장 많이 줄었던 20%</strong>는 <strong>{{ g[0].median_ret|pct(1, True) }}</strong>였어요.</p>
-  <a href="/insights/">실적과 주가의 관계 자세히 보기 →</a>
+  <a href="{{ root }}/insights/">실적과 주가의 관계 자세히 보기 →</a>
 </section>
 {% endif %}
 
@@ -31,7 +31,7 @@
     </th></tr></thead>
     <tbody>
     {% for a in L['items'] %}{% set m = a.metrics %}
-      <tr><td><a href="/stock/{{ a.code }}/">{{ a.name }}</a></td><td>{{ m.per|times }}</td><td>{{ m.roe|pct }}</td><td>
+      <tr><td><a href="{{ root }}/stock/{{ a.code }}/">{{ a.name }}</a></td><td>{{ m.per|times }}</td><td>{{ m.roe|pct }}</td><td>
         {%- if L.col == 'mcap' %}{{ m.mcap|won }}{% elif L.col == 'op_growth' %}{{ m.op_growth|pct(0, True) }}{% elif L.col == 'per_pctile' %}{% if m.per_pctile < 0.01 %}5년 최저{% else %}하위 {{ (m.per_pctile*100)|round|int }}%{% endif %}{% else %}{{ m.ret_1y|pct(1, True) }}{% endif -%}
       </td></tr>
     {% endfor %}

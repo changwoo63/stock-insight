@@ -3,7 +3,7 @@
 {% block title %}{{ a.name }}({{ a.code }}) 주가·PER·실적 분석 | {{ cfg.SITE_NAME }}{% endblock %}
 {% block desc %}{{ a.name }} 주가 {{ m.price|comma }}원, PER {{ m.per|times }}, ROE {{ m.roe|pct }}. 최근 4분기 매출 {{ m.revenue_ttm|won }}. 실적과 주가의 관계를 초보자 눈높이로 분석합니다.{% endblock %}
 {% block body %}
-<nav class="crumb"><a href="/">홈</a> › {{ a.market }} › {{ a.name }}</nav>
+<nav class="crumb"><a href="{{ root }}/">홈</a> › {{ a.market }} › {{ a.name }}</nav>
 <section class="hero">
   <div>
     <h1>{{ a.name }} <small>{{ a.code }} · {{ a.market }}</small></h1>
@@ -11,9 +11,9 @@
     <p class="muted">{{ m.price_date }} 종가 · 시가총액 {{ m.mcap|won }} (전체 {{ mcap_rank }}위) · 재무 기준 {{ m.period or '-' }} {{ '연결' if a.consolidated else '별도' }}</p>
   </div>
   <dl class="kpis">
-    <div><dt>PER <a class="help" href="/guide/#per" title="주가 ÷ 주당순이익">?</a></dt><dd>{{ m.per|times }}</dd></div>
-    <div><dt>PBR <a class="help" href="/guide/#pbr" title="주가 ÷ 주당순자산">?</a></dt><dd>{{ m.pbr|times }}</dd></div>
-    <div><dt>ROE <a class="help" href="/guide/#roe" title="순이익 ÷ 자기자본">?</a></dt><dd>{{ m.roe|pct }}</dd></div>
+    <div><dt>PER <a class="help" href="{{ root }}/guide/#per" title="주가 ÷ 주당순이익">?</a></dt><dd>{{ m.per|times }}</dd></div>
+    <div><dt>PBR <a class="help" href="{{ root }}/guide/#pbr" title="주가 ÷ 주당순자산">?</a></dt><dd>{{ m.pbr|times }}</dd></div>
+    <div><dt>ROE <a class="help" href="{{ root }}/guide/#roe" title="순이익 ÷ 자기자본">?</a></dt><dd>{{ m.roe|pct }}</dd></div>
     <div><dt>영업이익률</dt><dd>{{ m.op_margin|pct }}</dd></div>
     <div><dt>부채비율</dt><dd>{{ m.debt_ratio|pct(0) }}</dd></div>
     <div><dt>52주 범위</dt><dd class="sm">{{ m.low_52w|comma }} ~ {{ m.high_52w|comma }}</dd></div>
@@ -103,13 +103,13 @@
 {% if near %}
 <section class="card">
   <h2>{{ a.market }} 시가총액이 비슷한 회사</h2>
-  <ul class="chips">{% for p in near %}<li><a href="/stock/{{ p.code }}/">{{ p.name }}</a></li>{% endfor %}</ul>
+  <ul class="chips">{% for p in near %}<li><a href="{{ root }}/stock/{{ p.code }}/">{{ p.name }}</a></li>{% endfor %}</ul>
 </section>
 {% endif %}
 <p class="muted">원문 공시: <a href="https://dart.fss.or.kr/dsab007/main.do?autoSearch=Y&textCrpNm={{ a.name|urlencode }}" target="_blank" rel="noopener nofollow">DART에서 {{ a.name }} 공시 보기</a></p>
 {% endblock %}
 {% block scripts %}
 <script id="chart-data" type="application/json">{{ chart|tojson }}</script>
-<script src="/static/charts.js" defer></script>
-<script src="/static/stock.js" defer></script>
+<script src="{{ root }}/static/charts.js" defer></script>
+<script src="{{ root }}/static/stock.js" defer></script>
 {% endblock %}
