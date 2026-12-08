@@ -1,0 +1,17 @@
+{% macro ad(slot) -%}
+{% if cfg.ADSENSE_CLIENT and slot %}
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{{ cfg.ADSENSE_CLIENT }}" data-ad-slot="{{ slot }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+{% endif %}
+{%- endmacro %}
+
+{% macro status(s) -%}
+<span class="st st-{{ s }}">{{ {'good':'✓ 좋음','warn':'– 보통','bad':'! 주의','na':'· 판단 보류'}[s] }}</span>
+{%- endmacro %}
+
+{% macro blogcta() -%}
+<aside class="cta">
+  <p>📒 이런 분석을 매주 쉽게 풀어서 <strong>{{ cfg.BLOG_NAME }}</strong> 블로그에 올리고 있어요.</p>
+  <a class="btn" href="{{ cfg.BLOG_URL }}" target="_blank" rel="noopener">블로그 이웃 추가하기 →</a>
+</aside>
+{%- endmacro %}

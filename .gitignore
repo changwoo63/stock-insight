@@ -1,0 +1,5 @@
+data/
+dist/
+blog_drafts/
+__pycache__/
+.venv/

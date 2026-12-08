@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad, blogcta %}
+{% block title %}주식 초보 용어사전: PER, PBR, ROE, 영업이익률 쉽게 이해하기 | {{ cfg.SITE_NAME }}{% endblock %}
+{% block desc %}PER, PBR, ROE, EPS, 영업이익률, 부채비율, PER 밴드, 상관계수까지. 주식 초보가 꼭 알아야 할 재무 지표를 예시와 함께 쉽게 설명합니다.{% endblock %}
+{% block body %}
+<h1>주식 초보 용어사전</h1>
+<p class="lead">이 사이트에 나오는 숫자들을 "치킨집"에 비유해서 설명할게요. 1년에 1억 원어치 치킨을 팔아 1,000만 원을 남기는 가게가 있다고 해 봅시다.</p>
+
+<section class="card term" id="revenue"><h2>매출액</h2><p>가게가 1년 동안 판 치킨 값의 합계, 1억 원. 회사의 '덩치'를 보여 줘요. 다만 많이 판다고 꼭 많이 남는 건 아니에요.</p></section>
+<section class="card term" id="op"><h2>영업이익 · 영업이익률</h2><p>매출에서 닭값·인건비·임대료처럼 <strong>본업에 드는 비용</strong>을 뺀 돈이에요. 영업이익률 = 영업이익 ÷ 매출. 1억 팔아 1,500만 원이 남으면 15%예요. 같은 업종 안에서 비교하면 경쟁력을 가늠할 수 있어요.</p></section>
+<section class="card term" id="ni"><h2>순이익 · EPS</h2><p>영업이익에서 이자, 세금, 일회성 손익까지 정리하고 최종적으로 남은 돈이에요. 이걸 주식 수로 나누면 <strong>EPS(주당순이익)</strong>, 즉 "주식 한 주가 1년에 벌어 오는 돈"이에요.</p></section>
+<section class="card term" id="per"><h2>PER (주가수익비율)</h2><p><strong>PER = 주가 ÷ EPS.</strong> "지금 가격에 사면 이 회사가 번 돈으로 본전을 뽑는 데 몇 년 걸리나"로 이해하면 쉬워요. 1년에 1,000만 원 버는 치킨집을 1억 원에 사면 PER 10배예요.</p>
+<p>PER이 낮으면 싸 보이지만, 시장이 "앞으로 이익이 줄 것"이라 보면 낮게 거래돼요. 그래서 이 사이트는 <strong>다른 회사와 비교하기보다 그 회사 자신의 과거 PER과 비교</strong>하는 걸 먼저 보여 드려요.</p></section>
+<section class="card term" id="perband"><h2>PER 밴드</h2><p>그 시점의 EPS에 과거 PER의 낮은 값·중간값·높은 값을 곱해 그린 선이에요. 주가가 아래 선 근처면 "과거 기준으로 이익 대비 싸게", 위 선 근처면 "비싸게" 거래되는 중이라는 뜻이에요.</p></section>
+<section class="card term" id="pbr"><h2>PBR (주가순자산비율)</h2><p><strong>PBR = 주가 ÷ 주당순자산.</strong> 회사를 당장 정리했을 때 장부상 남는 재산 대비 몇 배에 거래되는지예요. 1배 미만이면 장부가보다 싸게 거래되는 것이지만, 돈을 잘 못 버는 회사(ROE가 낮은 회사)는 PBR이 낮은 게 보통이에요.</p></section>
+<section class="card term" id="roe"><h2>ROE (자기자본이익률)</h2><p><strong>ROE = 순이익 ÷ 자기자본.</strong> 주주가 맡긴 돈 100원으로 1년에 몇 원을 벌었는지예요. 워런 버핏이 중요하게 보는 지표로 알려져 있고, 꾸준히 10~15% 이상이면 좋은 편으로 봐요.</p></section>
+<section class="card term" id="debt"><h2>부채비율</h2><p><strong>부채 ÷ 자기자본.</strong> 내 돈 대비 빌린 돈의 크기예요. 100% 이하면 무난, 200%를 넘으면 금리가 오를 때 부담이 커질 수 있어요. 단, 은행·보험사는 고객 예금이 부채로 잡혀 원래 매우 높게 나오니 이 기준을 쓰지 않아요.</p></section>
+<section class="card term" id="ttm"><h2>최근 4분기 합 (TTM)</h2><p>계절에 따라 실적이 들쭉날쭉한 걸 줄이려고, 가장 최근 4개 분기를 더해 '최근 1년'으로 봐요. 이 사이트의 PER·ROE는 모두 이 기준이에요.</p></section>
+<section class="card term" id="corr"><h2>상관계수</h2><p>두 숫자가 얼마나 같이 움직이는지를 -1~+1로 나타내요. +0.6 이상이면 강하게 같이, 0 근처면 따로, 음수면 반대로 움직였다는 뜻이에요. 같이 움직였다고 해서 한쪽이 다른 쪽의 원인이라는 뜻은 아니에요.</p></section>
+{{ ad(cfg.ADSENSE_SLOT_MID) }}
+{{ blogcta() }}
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad, status, blogcta %}
+{% block title %}{{ a.name }}({{ a.code }}) 주가·PER·실적 분석 | {{ cfg.SITE_NAME }}{% endblock %}
+{% block desc %}{{ a.name }} 주가 {{ m.price|comma }}원, PER {{ m.per|times }}, ROE {{ m.roe|pct }}. 최근 4분기 매출 {{ m.revenue_ttm|won }}. 실적과 주가의 관계를 초보자 눈높이로 분석합니다.{% endblock %}
+{% block body %}
+<nav class="crumb"><a href="/">홈</a> › {{ a.market }} › {{ a.name }}</nav>
+<section class="hero">
+  <div>
+    <h1>{{ a.name }} <small>{{ a.code }} · {{ a.market }}</small></h1>
+    <p class="price">{{ m.price|comma }}원 <span class="{{ 'up' if (m.ret_1y or 0) >= 0 else 'down' }}">1년 {{ m.ret_1y|pct(1, True) }}</span></p>
+    <p class="muted">{{ m.price_date }} 종가 · 시가총액 {{ m.mcap|won }} (전체 {{ mcap_rank }}위) · 재무 기준 {{ m.period or '-' }} {{ '연결' if a.consolidated else '별도' }}</p>
+  </div>
+  <dl class="kpis">
+    <div><dt>PER <a class="help" href="/guide/#per" title="주가 ÷ 주당순이익">?</a></dt><dd>{{ m.per|times }}</dd></div>
+    <div><dt>PBR <a class="help" href="/guide/#pbr" title="주가 ÷ 주당순자산">?</a></dt><dd>{{ m.pbr|times }}</dd></div>
+    <div><dt>ROE <a class="help" href="/guide/#roe" title="순이익 ÷ 자기자본">?</a></dt><dd>{{ m.roe|pct }}</dd></div>
+    <div><dt>영업이익률</dt><dd>{{ m.op_margin|pct }}</dd></div>
+    <div><dt>부채비율</dt><dd>{{ m.debt_ratio|pct(0) }}</dd></div>
+    <div><dt>52주 범위</dt><dd class="sm">{{ m.low_52w|comma }} ~ {{ m.high_52w|comma }}</dd></div>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>한눈에 보는 4가지 체크</h2>
+  <div class="scores">
+  {% for s in a.scores %}
+    <div class="score"><h3>{{ s.title }}</h3>{{ status(s.status) }}<p class="val">{{ s.value }}</p><p class="muted">{{ s.note }}</p></div>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>초보자를 위한 3분 해설</h2>
+  <ol class="insights">{% for t in a.insights %}<li>{{ t }}</li>{% endfor %}</ol>
+</section>
+
+{{ ad(cfg.ADSENSE_SLOT_TOP) }}
+
+<section class="card">
+  <h2>주가 추이 (5년, 주간 종가)</h2>
+  <div class="chart" id="c-price" role="img" aria-label="{{ a.name }} 5년 주가 그래프"></div>
+</section>
+
+{% if chart.band %}
+<section class="card">
+  <h2>PER 밴드: 지금 주가는 과거 기준으로 싼가, 비싼가?</h2>
+  <p class="muted">선은 "그 시점의 주당순이익 × 이 회사가 과거에 받던 PER"입니다. 주가가 아래쪽 선에 가까울수록 과거 평균보다 이익 대비 싸게, 위쪽 선에 가까울수록 비싸게 거래된다는 뜻이에요.</p>
+  <div class="chart tall" id="c-band" role="img" aria-label="PER 밴드 차트"></div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>실적과 주가, 같이 움직였을까?</h2>
+  {% if a.corr.r is not none %}
+  <p class="callout callout-{{ a.corr.strength.level }}">최근 {{ a.corr.n }}개 분기 기준, 영업이익 1년 변화율과 같은 기간 주가 변화율의 순위상관계수는 <strong>{{ '%+.2f'|format(a.corr.r) }}</strong> — <strong>{{ a.corr.strength.word }} {{ a.corr.strength.dir }}</strong> 관계예요.</p>
+  {% else %}
+  <p class="callout">상관관계를 계산할 만큼 흑자 분기 기록이 충분하지 않아요 (최소 6개 필요).</p>
+  {% endif %}
+  <div class="grid2">
+    <figure><figcaption>주가 vs {{ chart.indexedMetric }}(최근 4분기 합) — 첫 분기 = 100</figcaption><div class="chart" id="c-indexed" role="img" aria-label="주가와 실적 지수 비교"></div></figure>
+    <figure><figcaption>분기별 점: 가로 = 영업이익 1년 변화율, 세로 = 주가 1년 변화율</figcaption><div class="chart" id="c-scatter" role="img" aria-label="실적 변화율과 주가 변화율 산점도"></div></figure>
+  </div>
+  <details class="note"><summary>이 숫자는 어떻게 읽나요?</summary>
+    <p>상관계수는 -1~+1 사이 값이에요. +1에 가까우면 "이익이 많이 늘어난 시기에 주가도 많이 올랐다", 0에 가까우면 "둘이 별 관계없이 움직였다"는 뜻입니다. 각 분기의 공시일 주가를 사용해 '그때 알 수 있었던 정보'만 반영했어요.</p>
+    <p>주의: 상관관계는 원인과 결과를 뜻하지 않고, 분기 수가 적어 우연의 영향이 큽니다. 1년 변화율을 겹쳐서 계산하므로 실제 독립된 관측치는 이보다 적어요.</p>
+  </details>
+</section>
+
+<section class="card">
+  <h2>연간 실적</h2>
+  <div class="grid3">
+    <figure><figcaption>매출액</figcaption><div class="chart sm" id="c-rev"></div></figure>
+    <figure><figcaption>영업이익</figcaption><div class="chart sm" id="c-op"></div></figure>
+    <figure><figcaption>ROE</figcaption><div class="chart sm" id="c-roe"></div></figure>
+  </div>
+  <div class="tablewrap">
+  <table class="tbl">
+    <thead><tr><th>구분</th>{% for y in a.annual %}<th>{{ y.year }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      <tr><th>매출액</th>{% for y in a.annual %}<td>{{ y.revenue|won }}</td>{% endfor %}</tr>
+      <tr><th>영업이익</th>{% for y in a.annual %}<td>{{ y.op|won }}</td>{% endfor %}</tr>
+      <tr><th>순이익</th>{% for y in a.annual %}<td>{{ y.ni|won }}</td>{% endfor %}</tr>
+      <tr><th>ROE</th>{% for y in a.annual %}<td>{{ y.roe|pct }}</td>{% endfor %}</tr>
+      <tr><th>부채비율</th>{% for y in a.annual %}<td>{{ y.debt_ratio|pct(0) }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>최근 분기</h3>
+  <div class="tablewrap">
+  <table class="tbl">
+    <thead><tr><th>분기</th><th>매출액</th><th>영업이익</th><th>순이익</th><th>공시일</th></tr></thead>
+    <tbody>{% for q in a.quarters|reverse %}{% if loop.index <= 8 %}
+      <tr><th>{{ q.key }}</th><td>{{ q.revenue|won }}</td><td>{{ q.op|won }}</td><td>{{ q.ni|won }}</td><td>{{ q.filed }}</td></tr>
+    {% endif %}{% endfor %}</tbody>
+  </table>
+  </div>
+  <p class="muted">순이익은 지배주주 몫과 비지배지분을 합친 연결 당기순이익이며, 주당 지표는 현재 유통 보통주 수({{ m.shares|comma }}주) 기준으로 계산한 추정치예요.</p>
+</section>
+
+{{ ad(cfg.ADSENSE_SLOT_MID) }}
+{{ blogcta() }}
+
+{% if near %}
+<section class="card">
+  <h2>{{ a.market }} 시가총액이 비슷한 회사</h2>
+  <ul class="chips">{% for p in near %}<li><a href="/stock/{{ p.code }}/">{{ p.name }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+<p class="muted">원문 공시: <a href="https://dart.fss.or.kr/dsab007/main.do?autoSearch=Y&textCrpNm={{ a.name|urlencode }}" target="_blank" rel="noopener nofollow">DART에서 {{ a.name }} 공시 보기</a></p>
+{% endblock %}
+{% block scripts %}
+<script id="chart-data" type="application/json">{{ chart|tojson }}</script>
+<script src="/static/charts.js" defer></script>
+<script src="/static/stock.js" defer></script>
+{% endblock %}

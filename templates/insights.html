@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad, blogcta %}
+{% block title %}실적이 좋아지면 주가도 오를까? 데이터로 본 한국 증시 | {{ cfg.SITE_NAME }}{% endblock %}
+{% block desc %}상장사 전체를 영업이익 증가율·PER·ROE로 나눠, 이후 1년 주가가 어떻게 움직였는지 매주 업데이트합니다.{% endblock %}
+{% block body %}
+<h1>실적이 좋아지면 주가도 오를까?</h1>
+<p class="lead">"좋은 회사 = 좋은 주식"일까요? 상장사 전체 데이터를 그룹으로 나눠 확인해 봤어요. 막대는 각 그룹의 <strong>주가 수익률 중앙값</strong>(가운데 순서 종목의 수익률)이에요. 기준일 {{ today }}.</p>
+
+{% macro block(id, q, title, explain, n) %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  <p class="muted">{{ explain }} (표본 {{ n|comma }}개 종목)</p>
+  <div class="chart" id="{{ id }}" role="img" aria-label="{{ title }}"></div>
+  <div class="tablewrap"><table class="tbl">
+    <thead><tr><th>그룹</th><th>기준값 범위</th><th>주가 중앙값</th><th>오른 종목 비율</th></tr></thead>
+    <tbody>{% for g in q %}<tr><th>{{ g.label }}</th><td>{{ '%.2f'|format(g.range[0]) }} ~ {{ '%.2f'|format(g.range[1]) }}</td><td>{{ g.median_ret|pct(1, True) }}</td><td>{{ g.win|pct(0) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endmacro %}
+
+{% if study.now_by_growth %}
+{{ block('c-now', study.now_by_growth, '① 지난 1년 이익이 늘어난 회사는 주가도 올랐다', '지난 1년 영업이익(최근 4분기 합) 변화율로 5개 그룹. 주가도 같은 1년 기준.', study.n_now) }}
+<p class="explain">결과 해석: 같은 기간을 놓고 보면 이익이 늘어난 그룹일수록 주가 성적이 좋은 경향이 보통 뚜렷해요. 결국 <strong>주가는 장기적으로 이익을 따라간다</strong>는 뜻이죠. 문제는 '앞으로' 이익이 늘 회사를 미리 아는 게 어렵다는 점이에요.</p>
+{% endif %}
+
+{{ ad(cfg.ADSENSE_SLOT_TOP) }}
+
+{% if study.lead_by_growth %}
+{{ block('c-lead-g', study.lead_by_growth, '② 그런데 이미 발표된 이익 증가로 미래 주가를 맞힐 수 있을까?', '1년 전 시점에 공시돼 있던 영업이익 증가율로 그룹을 나누고, 그때부터 지금까지 주가를 봤어요.', study.n_lead) }}
+<p class="explain">①과 비교해 보세요. 이미 발표된 좋은 실적은 상당 부분 주가에 반영돼 있어서, ②의 차이는 보통 ①보다 작아요. 초보자가 "실적 좋다는 뉴스"를 보고 사면 늦는 경우가 많은 이유예요.</p>
+{% endif %}
+{% if study.lead_by_per %}
+{{ block('c-lead-per', study.lead_by_per, '③ PER이 낮았던 회사 vs 높았던 회사', '1년 전 PER(적자 기업 제외) 기준 5개 그룹의 이후 1년 주가.', study.n_lead) }}
+{% endif %}
+{% if study.lead_by_roe %}
+{{ block('c-lead-roe', study.lead_by_roe, '④ ROE가 높았던 회사 vs 낮았던 회사', '1년 전 ROE 기준 5개 그룹의 이후 1년 주가.', study.n_lead) }}
+{% endif %}
+
+<section class="card">
+  <h2>이 분석의 한계</h2>
+  <ul>
+    <li>1년이라는 짧은 기간의 결과라 시장 분위기(금리, 업황)에 따라 해마다 결과가 달라져요.</li>
+    <li>현재 상장된 회사만 포함되어 그사이 상장폐지된 회사는 빠져 있어요(생존 편향).</li>
+    <li>그룹 평균이 좋아도 그 안의 개별 종목은 크게 다를 수 있어요. '오른 종목 비율'도 같이 보세요.</li>
+  </ul>
+</section>
+{{ blogcta() }}
+{% endblock %}
+{% block scripts %}
+<script id="chart-data" type="application/json">{{ {'c-now': study.now_by_growth, 'c-lead-g': study.lead_by_growth, 'c-lead-per': study.lead_by_per, 'c-lead-roe': study.lead_by_roe}|tojson }}</script>
+<script src="/static/charts.js" defer></script>
+<script src="/static/insights.js" defer></script>
+{% endblock %}

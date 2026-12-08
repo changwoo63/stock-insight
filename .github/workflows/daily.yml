@@ -1,0 +1,64 @@
+name: daily-build
+
+on:
+  schedule:
+    - cron: "17 9 * * 1-5"   # 평일 18:17 KST (장 마감 후)
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      SITE_BASE_URL: ${{ vars.SITE_BASE_URL }}
+      CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+      BLOG_URL: ${{ vars.BLOG_URL }}
+      ADSENSE_CLIENT: ${{ vars.ADSENSE_CLIENT }}
+      ADSENSE_SLOT_TOP: ${{ vars.ADSENSE_SLOT_TOP }}
+      ADSENSE_SLOT_MID: ${{ vars.ADSENSE_SLOT_MID }}
+      NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
+      GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+      UNIVERSE: ${{ vars.UNIVERSE || 'ALL' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q tests
+
+      # DART 응답 캐시: 지난 분기 재무제표는 다시 받지 않아 호출 수를 아낍니다
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: data-${{ github.run_id }}
+          restore-keys: data-
+
+      - name: Fetch data
+        run: python -m pipeline.fetch
+      - name: Build site
+        run: python -m pipeline.build
+
+      - uses: actions/upload-artifact@v4
+        with: { name: blog-drafts, path: blog_drafts, retention-days: 14 }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
